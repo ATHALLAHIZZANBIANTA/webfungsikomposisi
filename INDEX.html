@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>athprjct. — Belajar Fungsi Komposisi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #f0f2ff;
+    --bg2: #e8eaff;
+    --surface: #ffffff;
+    --surface2: #f5f6ff;
+    --border: rgba(99, 82, 255, 0.15);
+    --text: #0d0d2b;
+    --text2: #4a4a7a;
+    --text3: #8080aa;
+    --accent: #4f35e8;
+    --accent2: #7c5cff;
+    --accent3: #a78bfa;
+    --cyan: #06d6c0;
+    --pink: #f72585;
+    --gold: #fbbf24;
+    --shadow: 0 4px 32px rgba(79,53,232,0.10);
+    --shadow-lg: 0 12px 60px rgba(79,53,232,0.18);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+  [data-theme="dark"] {
+    --bg: #080818;
+    --bg2: #0f0f28;
+    --surface: #141430;
+    --surface2: #1a1a3e;
+    --border: rgba(124,92,255,0.20);
+    --text: #e8e8ff;
+    --text2: #a0a0d0;
+    --text3: #6060a0;
+    --shadow: 0 4px 32px rgba(79,53,232,0.20);
+    --shadow-lg: 0 12px 60px rgba(79,53,232,0.35);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s, color .3s;
+    overflow-x: hidden;
+  }
+ 
+  /* ── NAV ─────────────────────────────── */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:999;
+    padding: 0 5%;
+    height: 68px;
+    display: flex; align-items:center; justify-content:space-between;
+    background: rgba(240,242,255,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: background .3s;
+  }
+  [data-theme="dark"] nav { background: rgba(8,8,24,0.85); }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight:800; font-size:1.3rem;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    text-decoration:none;
+  }
+  .nav-links { display:flex; gap:1.8rem; list-style:none; }
+  .nav-links a {
+    font-size:.88rem; font-weight:500; color:var(--text2);
+    text-decoration:none; transition:color .2s;
+    position:relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-3px; left:0; width:0; height:2px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width .3s;
+  }
+  .nav-links a:hover { color:var(--accent); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-right { display:flex; gap:.8rem; align-items:center; }
+  #darkToggle {
+    background:none; border:1px solid var(--border);
+    width:38px; height:38px; border-radius:50%;
+    cursor:pointer; font-size:.95rem; color:var(--text2);
+    transition:all .2s; display:flex; align-items:center; justify-content:center;
+  }
+  #darkToggle:hover { border-color:var(--accent); color:var(--accent); }
+  .hamburger { display:none; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text); }
+  .mobile-menu {
+    display:none; position:fixed; top:68px; left:0; right:0;
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:1.5rem 5%; flex-direction:column; gap:1rem; z-index:998;
+  }
+  .mobile-menu a { color:var(--text2); text-decoration:none; font-weight:500; font-size:1rem; }
+  .mobile-menu.open { display:flex; }
+ 
+  /* ── HERO ────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display:flex; align-items:center;
+    padding: 100px 5% 60px;
+    position:relative; overflow:hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse 70% 60% at 70% 40%, rgba(124,92,255,.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 15% 70%, rgba(6,214,192,.08) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position:absolute; inset:0; pointer-events:none;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+  .hero-content { position:relative; max-width:580px; }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.35rem .9rem; border-radius:100px;
+    background: rgba(79,53,232,.1); border:1px solid rgba(79,53,232,.25);
+    font-size:.8rem; font-weight:500; color:var(--accent2);
+    margin-bottom:1.5rem;
+  }
+  .hero h1 {
+    font-family:'Syne', sans-serif; font-weight:800; font-size:clamp(2.4rem,5vw,3.6rem);
+    line-height:1.1; margin-bottom:1.2rem;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero p { font-size:1.05rem; color:var(--text2); line-height:1.7; margin-bottom:2rem; max-width:480px; }
+  .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-primary {
+    padding:.8rem 2rem; border-radius:100px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#fff; font-weight:600; font-size:.95rem;
+    text-decoration:none; border:none; cursor:pointer;
+    box-shadow: 0 4px 24px rgba(79,53,232,.4);
+    transition:transform .2s, box-shadow .2s;
+    display:inline-flex; align-items:center; gap:.5rem;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(79,53,232,.5); }
+  .btn-secondary {
+    padding:.8rem 2rem; border-radius:100px;
+    background:transparent; color:var(--accent);
+    font-weight:600; font-size:.95rem; border:1.5px solid var(--accent);
+    text-decoration:none; cursor:pointer; transition:all .2s;
+    display:inline-flex; align-items:center; gap:.5rem;
+  }
+  .btn-secondary:hover { background:rgba(79,53,232,.07); }
+ 
+  /* Hero illustration */
+  .hero-visual {
+    position:absolute; right:5%; top:50%; transform:translateY(-50%);
+    width: min(420px, 42vw);
+  }
+  .math-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:1.5rem;
+    box-shadow: var(--shadow); margin-bottom:1rem;
+    animation: float 4s ease-in-out infinite;
+    font-family:'JetBrains Mono', monospace;
+    font-size:.95rem;
+  }
+  .math-card:nth-child(2) { animation-delay:-2s; margin-left:2rem; }
+  .math-card:nth-child(3) { animation-delay:-1s; margin-left:1rem; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .math-formula { font-size:1.2rem; color:var(--accent2); font-weight:700; }
+  .math-label { font-size:.78rem; color:var(--text3); margin-top:.3rem; font-family:'DM Sans',sans-serif; }
+ 
+  /* ── SECTION BASE ───────────────────── */
+  section { padding:90px 5%; }
+  .section-tag {
+    display:inline-block; padding:.3rem .9rem; border-radius:100px;
+    background:rgba(79,53,232,.1); color:var(--accent2);
+    font-size:.8rem; font-weight:600; letter-spacing:.05em;
+    text-transform:uppercase; margin-bottom:1rem;
+  }
+  .section-title {
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size:clamp(1.8rem,3.5vw,2.6rem); margin-bottom:.8rem;
+  }
+  .section-desc { color:var(--text2); max-width:560px; line-height:1.7; margin-bottom:3rem; }
+ 
+  /* ── PENGERTIAN ──────────────────────── */
+  #pengertian { background:var(--bg2); }
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+  .info-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:2rem;
+    transition:transform .3s, box-shadow .3s;
+    position:relative; overflow:hidden;
+  }
+  .info-card::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg, rgba(79,53,232,.05), transparent);
+    opacity:0; transition:opacity .3s;
+  }
+  .info-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); }
+  .info-card:hover::before { opacity:1; }
+  .card-icon {
+    width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; color:#fff; margin-bottom:1.2rem;
+  }
+  .info-card h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:.6rem; }
+  .info-card p { font-size:.9rem; color:var(--text2); line-height:1.65; }
+ 
+  .notation-box {
+    margin-top:3rem; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:2.5rem; text-align:center;
+  }
+  .notation-box h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:1.5rem; }
+  .notation-formula {
+    font-family:'JetBrains Mono',monospace; font-size:clamp(1.2rem,3vw,1.8rem);
+    color:var(--accent); background:var(--bg2); display:inline-block;
+    padding:.8rem 2rem; border-radius:12px; margin:.4rem;
+    border:1px solid var(--border);
+  }
+  .notation-steps {
+    display:flex; gap:0; justify-content:center; flex-wrap:wrap;
+    margin-top:2rem;
+  }
+  .step-item {
+    display:flex; flex-direction:column; align-items:center;
+    padding:1.2rem 1.5rem; position:relative;
+  }
+  .step-num {
+    width:36px; height:36px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent), var(--cyan));
+    color:#fff; font-weight:700; font-size:.9rem;
+    display:flex; align-items:center; justify-content:center; margin-bottom:.6rem;
+  }
+  .step-item p { font-size:.85rem; color:var(--text2); text-align:center; max-width:130px; }
+  .step-arrow { align-self:center; color:var(--accent3); font-size:1.2rem; padding:.5rem; }
+ 
+  /* ── RUMUS ───────────────────────────── */
+  #rumus { background:var(--bg); }
+  .blackboard {
+    background:linear-gradient(135deg, #0f1f3d, #1a0a3d);
+    border-radius:var(--radius); padding:3rem;
+    border:3px solid rgba(124,92,255,.3);
+    box-shadow:0 0 60px rgba(79,53,232,.2), inset 0 0 60px rgba(0,0,0,.3);
+    margin-bottom:2rem; position:relative; overflow:hidden;
+  }
+  .blackboard::before {
+    content:''; position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(255,255,255,.015) 30px, rgba(255,255,255,.015) 31px);
+  }
+  .bb-formula {
+    font-family:'JetBrains Mono',monospace; color:#e8e8ff;
+    font-size:clamp(1rem,2.5vw,1.5rem); text-align:center;
+    padding:1.2rem; border-radius:10px;
+    background:rgba(255,255,255,.05);
+    margin-bottom:1rem; border:1px solid rgba(255,255,255,.08);
+    position:relative;
+  }
+  .bb-formula .hi { color:var(--cyan); }
+  .bb-formula .hi2 { color: #f9a8d4; }
+  .bb-formula .op { color: var(--gold); }
+  .bb-label { text-align:center; color:rgba(255,255,255,.5); font-size:.8rem; margin-bottom:2rem; font-family:'DM Sans',sans-serif; }
+  .bb-divider { border:none; border-top:1px solid rgba(255,255,255,.1); margin:1.5rem 0; }
+ 
+  .properties-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.2rem; }
+  .prop-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:1.5rem;
+    transition:transform .2s;
+  }
+  .prop-card:hover { transform:translateY(-3px); }
+  .prop-card .prop-num { font-size:2rem; font-weight:800; color:var(--border); font-family:'Syne',sans-serif; margin-bottom:.5rem; }
+  .prop-card h4 { font-weight:600; margin-bottom:.5rem; color:var(--accent); }
+  .prop-card p { font-size:.88rem; color:var(--text2); line-height:1.6; }
+  .prop-card code { font-family:'JetBrains Mono',monospace; color:var(--cyan); font-size:.85rem; }
+ 
+  .steps-box {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:var(--radius); padding:2rem; margin-top:2rem;
+  }
+  .steps-box h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:1.5rem; }
+  .calc-step {
+    display:flex; gap:1rem; margin-bottom:1rem; align-items:flex-start;
+    padding-bottom:1rem; border-bottom:1px solid var(--border);
+  }
+  .calc-step:last-child { border-bottom:none; margin-bottom:0; }
+  .step-badge {
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; font-weight:700; font-size:.8rem;
+    padding:.25rem .6rem; border-radius:6px; white-space:nowrap;
+    font-family:'JetBrains Mono',monospace; flex-shrink:0;
+  }
+  .calc-step p { font-size:.9rem; color:var(--text2); line-height:1.6; }
+  .calc-step code { font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+ 
+  /* ── VIDEO ──────────────────────────── */
+  #video { background:var(--bg2); }
+  .video-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2rem; }
+  .video-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden;
+    transition:transform .3s, box-shadow .3s;
+  }
+  .video-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); }
+  .video-embed {
+    position:relative; padding-bottom:56.25%; height:0; overflow:hidden;
+  }
+  .video-embed iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+  .video-info { padding:1.5rem; }
+  .video-info h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:.5rem; font-size:1.05rem; }
+  .video-info p { font-size:.88rem; color:var(--text2); line-height:1.6; }
+  .video-meta { display:flex; gap:1rem; margin-top:.8rem; }
+  .video-tag {
+    font-size:.75rem; padding:.2rem .6rem; border-radius:6px;
+    background:rgba(79,53,232,.1); color:var(--accent2); font-weight:500;
+  }
+ 
+  /* ── KALKULATOR ─────────────────────── */
+  #kalkulator { background:var(--bg); }
+  .calc-wrapper {
+    max-width:640px; margin:0 auto;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:2.5rem; box-shadow:var(--shadow-lg);
+  }
+  .calc-row { display:flex; gap:1rem; margin-bottom:1.2rem; flex-wrap:wrap; }
+  .calc-field { flex:1; min-width:220px; }
+  .calc-field label { display:block; font-size:.85rem; font-weight:500; margin-bottom:.4rem; color:var(--text2); }
+  .calc-field input {
+    width:100%; padding:.7rem 1rem;
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius-sm); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:.95rem;
+    transition:border-color .2s;
+  }
+  .calc-field input:focus { outline:none; border-color:var(--accent); }
+  .calc-x-row { display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; }
+  .calc-x-row .calc-field { flex:0 0 140px; }
+  .calc-result {
+    margin-top:1.5rem; padding:1.5rem; border-radius:var(--radius-sm);
+    background:var(--bg2); border:1px solid var(--border); display:none;
+  }
+  .calc-result.show { display:block; animation:fadeIn .3s; }
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:.5rem 0; border-bottom:1px solid var(--border); }
+  .result-row:last-child { border-bottom:none; }
+  .result-label { font-size:.85rem; color:var(--text2); font-family:'JetBrains Mono',monospace; }
+  .result-val { font-size:1.1rem; font-weight:700; color:var(--accent); font-family:'JetBrains Mono',monospace; }
+  .calc-error { color:var(--pink); font-size:.85rem; margin-top:.5rem; }
+ 
+  /* ── LATIHAN ─────────────────────────── */
+  #latihan { background:var(--bg2); }
+  .quiz-wrapper {
+    max-width:740px; margin:0 auto;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-lg);
+  }
+  .quiz-header {
+    padding:1.5rem 2rem;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#fff;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .quiz-header h3 { font-family:'Syne',sans-serif; font-weight:700; }
+  .quiz-score { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.1rem; }
+  .quiz-progress-bar {
+    height:4px; background:rgba(255,255,255,.3);
+    margin:0;
+  }
+  .quiz-progress-fill {
+    height:100%; background:#fff;
+    transition:width .5s ease;
+  }
+  .quiz-body { padding:2rem; }
+  .q-counter { font-size:.82rem; color:var(--text3); font-weight:500; margin-bottom:.8rem; font-family:'JetBrains Mono',monospace; }
+  .q-text { font-size:1.05rem; font-weight:500; margin-bottom:1.5rem; line-height:1.6; }
+  .q-formula { font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+  .options { display:flex; flex-direction:column; gap:.75rem; }
+  .option-btn {
+    padding:.9rem 1.3rem; border-radius:var(--radius-sm);
+    border:1.5px solid var(--border); background:var(--bg2);
+    color:var(--text); font-size:.93rem; text-align:left; cursor:pointer;
+    transition:all .2s; display:flex; align-items:center; gap:.8rem;
+  }
+  .option-btn:hover:not(:disabled) { border-color:var(--accent); background:rgba(79,53,232,.05); }
+  .option-btn.correct { border-color:#10b981; background:rgba(16,185,129,.1); color:#10b981; }
+  .option-btn.wrong { border-color:var(--pink); background:rgba(247,37,133,.1); color:var(--pink); }
+  .option-btn:disabled { cursor:default; }
+  .opt-label {
+    width:28px; height:28px; border-radius:8px;
+    background:rgba(79,53,232,.1); color:var(--accent);
+    font-weight:700; font-size:.8rem; display:flex; align-items:center;
+    justify-content:center; flex-shrink:0; transition:all .2s;
+  }
+  .option-btn.correct .opt-label { background:#10b981; color:#fff; }
+  .option-btn.wrong .opt-label { background:var(--pink); color:#fff; }
+  .feedback-box {
+    margin-top:1rem; padding:1rem 1.2rem; border-radius:var(--radius-sm);
+    font-size:.88rem; line-height:1.6; display:none; animation:fadeIn .3s;
+  }
+  .feedback-box.correct { background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.3); color:#10b981; }
+  .feedback-box.wrong { background:rgba(247,37,133,.1); border:1px solid rgba(247,37,133,.3); color:var(--pink); }
+  .feedback-box.show { display:block; }
+  .quiz-nav { display:flex; justify-content:flex-end; margin-top:1.5rem; }
+ 
+  .result-screen { padding:3rem 2rem; text-align:center; display:none; }
+  .result-screen.show { display:block; animation:fadeIn .4s; }
+  .score-circle {
+    width:140px; height:140px; border-radius:50%;
+    border:6px solid var(--accent); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; margin:0 auto 1.5rem;
+    background:rgba(79,53,232,.08);
+  }
+  .score-num { font-family:'Syne',sans-serif; font-weight:800; font-size:2.5rem; color:var(--accent); }
+  .score-total { font-size:.8rem; color:var(--text3); }
+  .result-screen h2 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.6rem; margin-bottom:.6rem; }
+  .result-screen p { color:var(--text2); margin-bottom:2rem; }
+  .motivation { font-style:italic; color:var(--accent2); font-size:1rem; margin-bottom:2rem; }
+ 
+  /* ── FOOTER ──────────────────────────── */
+  footer {
+    background:var(--bg2); border-top:1px solid var(--border);
+    padding:3rem 5% 2rem; text-align:center;
+  }
+  .footer-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem;
+    background:linear-gradient(135deg,var(--accent),var(--cyan));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:.5rem;
+  }
+  .footer-tagline { color:var(--text3); font-size:.85rem; margin-bottom:1.5rem; }
+  .social-links { display:flex; gap:1rem; justify-content:center; margin-bottom:1.5rem; }
+  .social-btn {
+    width:40px; height:40px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text2); font-size:.9rem; text-decoration:none;
+    transition:all .2s;
+  }
+  .social-btn:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+  .footer-quote { font-style:italic; color:var(--text3); font-size:.88rem; max-width:400px; margin:0 auto 1.5rem; }
+  .footer-copy { font-size:.8rem; color:var(--text3); }
+ 
+  /* ── UTILS ───────────────────────────── */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .animate-in { animation: fadeIn .6s ease forwards; opacity:0; }
+  .delay-1 { animation-delay:.1s; }
+  .delay-2 { animation-delay:.2s; }
+  .delay-3 { animation-delay:.3s; }
+ 
+  /* ── RESPONSIVE ──────────────────────── */
+  @media(max-width:768px) {
+    .nav-links { display:none; }
+    .hamburger { display:block; }
+    .hero-visual { display:none; }
+    .hero { padding:90px 5% 60px; text-align:center; }
+    .hero-cta { justify-content:center; }
+    .hero p { margin:0 auto 2rem; }
+    section { padding:60px 5%; }
+    .blackboard { padding:1.5rem; }
+    .bb-formula { font-size:1rem; }
+    .calc-wrapper { padding:1.5rem; }
+    .quiz-body { padding:1.5rem; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ── NAV ────────────────────────────────────── -->
+<nav>
+  <a href="#" class="nav-logo">∘ athprjct.</a>
+  <ul class="nav-links">
+    <li><a href="#">Beranda</a></li>
+    <li><a href="#pengertian">Pengertian</a></li>
+    <li><a href="#rumus">Rumus</a></li>
+    <li><a href="#video">Video</a></li>
+    <li><a href="#kalkulator">Kalkulator</a></li>
+    <li><a href="#latihan">Latihan</a></li>
+  </ul>
+  <div class="nav-right">
+    <button id="darkToggle" title="Toggle light mode"><i class="fas fa-sun"></i></button>
+    <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="closeMobile()">Beranda</a>
+  <a href="#pengertian" onclick="closeMobile()">Pengertian</a>
+  <a href="#rumus" onclick="closeMobile()">Rumus</a>
+  <a href="#video" onclick="closeMobile()">Video</a>
+  <a href="#kalkulator" onclick="closeMobile()">Kalkulator</a>
+  <a href="#latihan" onclick="closeMobile()">Latihan</a>
+</div>
+ 
+<!-- ── HERO ───────────────────────────────────── -->
+<section class="hero" id="beranda">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge animate-in"><i class="fas fa-infinity"></i> Matematika SMA — Kelas XI</div>
+    <h1 class="animate-in delay-1">Belajar<br><span>Fungsi Komposisi</span></h1>
+    <p class="animate-in delay-2">Pahami konsep fungsi komposisi dengan mudah melalui materi interaktif, video pembelajaran, dan latihan soal yang menyenangkan.</p>
+    <div class="hero-cta animate-in delay-3">
+      <a href="#pengertian" class="btn-primary"><i class="fas fa-rocket"></i> Mulai Belajar</a>
+      <a href="#latihan" class="btn-secondary"><i class="fas fa-pencil-alt"></i> Kerjakan Soal</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="math-card">
+      <div class="math-formula">(f ∘ g)(x) = f(g(x))</div>
+      <div class="math-label">Definisi Fungsi Komposisi</div>
+    </div>
+    <div class="math-card">
+      <div class="math-formula">g(x) → <span style="color:var(--cyan)">f</span>(g(x))</div>
+      <div class="math-label">Alur komputasi komposisi</div>
+    </div>
+    <div class="math-card">
+      <div class="math-formula">Dom(f∘g) ⊆ Dom(g)</div>
+      <div class="math-label">Domain fungsi komposisi</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── PENGERTIAN ──────────────────────────────── -->
+<section id="pengertian">
+  <span class="section-tag">01 — Pengertian</span>
+  <h2 class="section-title">Apa itu Fungsi Komposisi?</h2>
+  <p class="section-desc">Fungsi komposisi adalah operasi penggabungan dua fungsi, di mana output satu fungsi menjadi input fungsi lainnya. Konsep ini fundamental dalam matematika lanjutan.</p>
+ 
+  <div class="cards-grid">
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-book-open"></i></div>
+      <h3>Definisi</h3>
+      <p>Fungsi komposisi <strong>(f ∘ g)</strong> adalah fungsi baru yang diperoleh dengan menerapkan fungsi g terlebih dahulu, kemudian hasilnya digunakan sebagai input fungsi f.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-link"></i></div>
+      <h3>Konsep Penggabungan</h3>
+      <p>Dua fungsi f dan g dapat dikombinasikan sehingga output g(x) langsung menjadi input dari f. Ini seperti rantai proses: x → g(x) → f(g(x)).</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-ruler-combined"></i></div>
+      <h3>Domain & Kodomain</h3>
+      <p>Domain dari (f ∘ g) adalah himpunan semua x dalam domain g sedemikian sehingga g(x) berada dalam domain f.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-lightbulb"></i></div>
+      <h3>Contoh Sederhana</h3>
+      <p>Jika f(x) = x + 3 dan g(x) = 2x, maka (f ∘ g)(x) = f(2x) = 2x + 3. Cukup mudah, bukan?</p>
+    </div>
+  </div>
+ 
+  <div class="notation-box">
+    <h3>Memahami Notasi (f ∘ g)(x)</h3>
+    <div>
+      <span class="notation-formula">(f ∘ g)(x)</span>
+      <span class="notation-formula" style="color:var(--cyan)">=</span>
+      <span class="notation-formula">f(g(x))</span>
+    </div>
+    <div class="notation-steps">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <p>Masukkan nilai x ke dalam g(x)</p>
+      </div>
+      <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <p>Hasil g(x) menjadi input baru</p>
+      </div>
+      <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <p>Masukkan ke fungsi f untuk dapat hasil akhir</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── RUMUS ──────────────────────────────────── -->
+<section id="rumus">
+  <span class="section-tag">02 — Rumus</span>
+  <h2 class="section-title">Rumus & Sifat-sifat</h2>
+  <p class="section-desc">Pelajari semua rumus dasar dan sifat penting fungsi komposisi yang perlu kamu kuasai untuk ujian.</p>
+ 
+  <div class="blackboard">
+    <div class="bb-formula">
+      <span class="hi">(f ∘ g)(x)</span>
+      <span class="op"> = </span>
+      <span class="hi2">f</span>(<span class="hi">g</span>(x))
+    </div>
+    <div class="bb-label">Komposisi f setelah g</div>
+    <div class="bb-formula">
+      <span class="hi">(g ∘ f)(x)</span>
+      <span class="op"> = </span>
+      <span class="hi2">g</span>(<span class="hi">f</span>(x))
+    </div>
+    <div class="bb-label">Komposisi g setelah f — umumnya berbeda dengan (f ∘ g)</div>
+    <hr class="bb-divider">
+    <div class="bb-formula" style="font-size:1rem; color:rgba(255,255,255,.7)">
+      Contoh: f(x) = 2x+1, g(x) = x²<br>
+      <span style="color:var(--cyan)">(f∘g)(x) = f(x²) = 2x² + 1</span>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <span style="color:#f9a8d4">(g∘f)(x) = g(2x+1) = (2x+1)²</span>
+    </div>
+  </div>
+ 
+  <div class="properties-grid">
+    <div class="prop-card">
+      <div class="prop-num">01</div>
+      <h4>Tidak Komutatif</h4>
+      <p>Secara umum <code>(f∘g)(x) ≠ (g∘f)(x)</code>. Urutan penerapan fungsi sangat berpengaruh pada hasil.</p>
+    </div>
+    <div class="prop-card">
+      <div class="prop-num">02</div>
+      <h4>Asosiatif</h4>
+      <p><code>((f∘g)∘h)(x) = (f∘(g∘h))(x)</code>. Pengelompokan tidak mempengaruhi hasil akhir.</p>
+    </div>
+    <div class="prop-card">
+      <div class="prop-num">03</div>
+      <h4>Elemen Identitas</h4>
+      <p>Fungsi identitas I(x) = x berlaku: <code>(f∘I)(x) = (I∘f)(x) = f(x)</code></p>
+    </div>
+    <div class="prop-card">
+      <div class="prop-num">04</div>
+      <h4>Domain Komposisi</h4>
+      <p>Domain (f∘g) = {x ∈ Dom(g) | g(x) ∈ Dom(f)}. Harus dicek setiap kali!</p>
+    </div>
+  </div>
+ 
+  <div class="steps-box">
+    <h3>Langkah-langkah Menghitung Fungsi Komposisi</h3>
+    <div class="calc-step">
+      <span class="step-badge">Soal</span>
+      <p>Diketahui <code>f(x) = 3x − 2</code> dan <code>g(x) = x² + 1</code>. Tentukan <code>(f ∘ g)(4)</code>.</p>
+    </div>
+    <div class="calc-step">
+      <span class="step-badge">Step 1</span>
+      <p>Hitung g(4) terlebih dahulu: <code>g(4) = 4² + 1 = 16 + 1 = 17</code></p>
+    </div>
+    <div class="calc-step">
+      <span class="step-badge">Step 2</span>
+      <p>Gunakan hasil g(4) = 17 sebagai input fungsi f: <code>f(17) = 3(17) − 2 = 51 − 2 = 49</code></p>
+    </div>
+    <div class="calc-step">
+      <span class="step-badge">Hasil</span>
+      <p>Jadi, <code>(f ∘ g)(4) = 49</code> ✓</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── VIDEO ──────────────────────────────────── -->
+<section id="video">
+  <span class="section-tag">03 — Video Pembelajaran</span>
+  <h2 class="section-title">Tonton & Pahami</h2>
+  <p class="section-desc">Video penjelasan yang disusun secara sistematis, dari konsep dasar hingga soal-soal tingkat lanjut.</p>
+ 
+  <div class="video-grid">
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/BbwvwIcImMI" loading="lazy" allowfullscreen title="Fungsi Komposisi Dasar"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Pengenalan Fungsi Komposisi</h3>
+        <p>Penjelasan konsep dasar fungsi komposisi dari awal hingga contoh soal. Cocok untuk pemula yang baru mulai belajar.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-star"></i> Dasar</span>
+  
+        </div>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/6Cl0OCZR5Ek" loading="lazy" allowfullscreen title="Fungsi Komposisi Lanjutan"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Contoh Soal & Pembahasan</h3>
+        <p>Mencari & Menentukan f(x) dan g(x) dari komposisi fungsi yang diberikan.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-fire"></i> Menengah</span>
+    
+        </div>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/JynmcX1VZbE" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Fungsi Komposisi untuk Ujian"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Latihan Ulangan Fungsi Komposisi</h3>
+        <p>Strategi cepat untuk menjawab soal fungsi komposisi di ujian, plus cara mengecek jawaban dengan benar.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-brain"></i> Ulangan</span>
+   
+        </div>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/3ZjwVnJw8tU" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Latihan Soal Fungsi Komposisi"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Latihan Soal Interaktif</h3>
+        <p>Contoh soal dan pembahasan singkat untuk menguatkan pemahaman komposisi fungsi.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-check-circle"></i> Latihan</span>
+  
+        </div>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/SMZu3ELrTYE" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Tips Belajar Fungsi Komposisi"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Tips Belajar Fungsi Komposisi</h3>
+        <p>Video ringkas berisi tips menghafal rumus dan strategi cepat memahami komposisi fungsi.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-lightbulb"></i> Tips</span>
+      
+        </div>
+      </div>
+    </div>
+    <div class="video-card">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/aVycq0rr0tU" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Pemahaman Konsep Fungsi Komposisi"></iframe>
+      </div>
+      <div class="video-info">
+        <h3>Pemahaman Konsep Fungsi Komposisi</h3>
+        <p>Ulasan mendalam tentang konsep komposisi fungsi beserta contoh penyelesaian langkah demi langkah.</p>
+        <div class="video-meta">
+          <span class="video-tag"><i class="fas fa-graduation-cap"></i> Konsep</span>
+  
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── KALKULATOR ─────────────────────────────── -->
+<section id="kalkulator">
+  <span class="section-tag">04 — Kalkulator</span>
+  <h2 class="section-title">Kalkulator Fungsi Komposisi</h2>
+  <p class="section-desc">Masukkan fungsi f(x) dan g(x), lalu hitung hasil komposisinya secara otomatis.</p>
+ 
+  <div class="calc-wrapper">
+    <p style="font-size:.85rem; color:var(--text3); margin-bottom:1.2rem;"><i class="fas fa-info-circle"></i> Gunakan notasi standar: <code style="font-family:'JetBrains Mono',monospace">2*x+1</code>, <code style="font-family:'JetBrains Mono',monospace">x**2</code>, <code style="font-family:'JetBrains Mono',monospace">Math.sqrt(x)</code></p>
+    <div class="calc-row">
+      <div class="calc-field">
+        <label>Fungsi f(x)</label>
+        <input type="text" id="funcF" placeholder="Contoh: 2*x + 1" value="2*x + 1">
+      </div>
+      <div class="calc-field">
+        <label>Fungsi g(x)</label>
+        <input type="text" id="funcG" placeholder="Contoh: x**2 + 3" value="x**2 + 3">
+      </div>
+    </div>
+    <div class="calc-x-row">
+      <div class="calc-field">
+        <label>Nilai x</label>
+        <input type="number" id="xVal" placeholder="Contoh: 2" value="2">
+      </div>
+      <button class="btn-primary" onclick="calculate()" style="margin-bottom:0; height:42px; padding:.55rem 1.5rem;">
+        <i class="fas fa-calculator"></i> Hitung
+      </button>
+    </div>
+    <div class="calc-error" id="calcError"></div>
+    <div class="calc-result" id="calcResult">
+      <div class="result-row">
+        <span class="result-label">g(x)</span>
+        <span class="result-val" id="resGx">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">(f ∘ g)(x) = f(g(x))</span>
+        <span class="result-val" id="resFog">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">f(x)</span>
+        <span class="result-val" id="resFx">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">(g ∘ f)(x) = g(f(x))</span>
+        <span class="result-val" id="resGof">—</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── LATIHAN ────────────────────────────────── -->
+<section id="latihan">
+  <span class="section-tag">05 — Latihan Interaktif</span>
+  <h2 class="section-title">Uji Pemahamanmu</h2>
+  <p class="section-desc">5 soal pilihan ganda untuk mengukur seberapa jauh kamu memahami materi fungsi komposisi.</p>
+ 
+  <div class="quiz-wrapper" id="quizWrapper">
+    <div class="quiz-header">
+      <h3>Quiz Fungsi Komposisi</h3>
+      <div class="quiz-score">Skor: <span id="scoreDisp">0</span></div>
+    </div>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+ 
+    <!-- Quiz Questions -->
+    <div class="quiz-body" id="quizBody">
+      <div class="q-counter" id="qCounter">Soal 1 dari 5</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsDiv"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none; padding:.6rem 1.5rem; font-size:.9rem;">
+          Soal Berikutnya <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+ 
+    <!-- Result Screen -->
+    <div class="result-screen" id="resultScreen">
+      <div class="score-circle">
+        <span class="score-num" id="finalScore">0</span>
+        <span class="score-total">/ 5</span>
+      </div>
+      <h2 id="resultTitle">Luar Biasa!</h2>
+      <p class="motivation" id="resultMotiv"></p>
+      <p style="color:var(--text2); margin-bottom:2rem;">Terus semangat belajar ya! Pemahaman yang baik butuh latihan konsisten.</p>
+      <button class="btn-primary" onclick="restartQuiz()"><i class="fas fa-redo"></i> Ulangi Quiz</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- ── FOOTER ─────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">∘ athprjct.</div>
+  <div class="footer-tagline">Platform Belajar Matematika Interaktif untuk SMA</div>
+  <div class="social-links">
+    <a href="https://www.instagram.com/_ijannb?igsh=NGV0OWt6NWh5cXp6&utm_source=qr" class="social-btn"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.tiktok.com/@zannnneoeoeoe?_r=1&_t=ZS-95dOL7uB6pN" class="social-btn"><i class="fab fa-tiktok"></i></a>
+  </div>
+  <div class="footer-quote">"Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding." — William Paul Thurston</div>
+  <div class="footer-copy">© 2025 FungsiPro. dibuat oleh athallah izzan bianta.</div>
+</footer>
+ 
+<script>
+// ── DARK MODE ─────────────────────────────────
+const toggle = document.getElementById('darkToggle');
+toggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  toggle.innerHTML = isDark ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+});
+ 
+// ── MOBILE MENU ───────────────────────────────
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+function closeMobile() { document.getElementById('mobileMenu').classList.remove('open'); }
+ 
+// ── ANIMATE ON SCROLL ─────────────────────────
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('animate-in'); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.info-card, .prop-card, .video-card, .blackboard').forEach(el => {
+  el.style.opacity = '0';
+  obs.observe(el);
+});
+ 
+// ── KALKULATOR ────────────────────────────────
+function safeEval(expr, x) {
+  const sanitized = expr.replace(/[^0-9x\+\-\*\/\.\(\)\^sqrtMathPI\s]/g, '');
+  return new Function('x', `"use strict"; return (${expr})`)(x);
+}
+function calculate() {
+  const fExpr = document.getElementById('funcF').value.trim();
+  const gExpr = document.getElementById('funcG').value.trim();
+  const xVal  = parseFloat(document.getElementById('xVal').value);
+  const errEl = document.getElementById('calcError');
+  const resEl = document.getElementById('calcResult');
+  errEl.textContent = '';
+  try {
+    const gx   = safeEval(gExpr, xVal);
+    const fog  = safeEval(fExpr, gx);
+    const fx   = safeEval(fExpr, xVal);
+    const gof  = safeEval(gExpr, fx);
+    document.getElementById('resGx').textContent  = round(gx);
+    document.getElementById('resFog').textContent = round(fog);
+    document.getElementById('resFx').textContent  = round(fx);
+    document.getElementById('resGof').textContent = round(gof);
+    resEl.classList.add('show');
+  } catch(e) {
+    errEl.textContent = '⚠ Ekspresi tidak valid. Periksa kembali input fungsi.';
+    resEl.classList.remove('show');
+  }
+}
+function round(n) {
+  if (isNaN(n) || !isFinite(n)) return 'Undefined';
+  return Math.round(n * 10000) / 10000;
+}
+ 
+// ── QUIZ ──────────────────────────────────────
+const questions = [
+  {
+    text: 'Jika f(x) = 2x + 1 dan g(x) = x − 3, berapakah (f ∘ g)(5)?',
+    options: ['5', '3', '7', '9'],
+    answer: 0,
+    exp: '(f ∘ g)(5) = f(g(5)) = f(5−3) = f(2) = 2(2)+1 = 5 ✓'
+  },
+  {
+    text: 'Jika f(x) = x² dan g(x) = 3x, maka (g ∘ f)(2) = ?',
+    options: ['12', '36', '18', '144'],
+    answer: 0,
+    exp: '(g ∘ f)(2) = g(f(2)) = g(4) = 3×4 = 12 ✓'
+  },
+  {
+    text: 'Diketahui (f ∘ g)(x) = 4x − 5 dan g(x) = 2x − 1. Fungsi f(x) adalah ...',
+    options: ['2x − 3', '2x + 3', '4x − 3', '2x − 5'],
+    answer: 0,
+    exp: 'f(g(x)) = f(2x−1) = 4x−5. Misal u = 2x−1, maka x = (u+1)/2. f(u) = 4·(u+1)/2 − 5 = 2u+2−5 = 2u−3. Jadi f(x) = 2x−3 ✓'
+  },
+  {
+    text: 'Sifat manakah yang TIDAK berlaku pada fungsi komposisi?',
+    options: ['Komutatif', 'Asosiatif', 'Elemen identitas', 'Tertutup'],
+    answer: 0,
+    exp: 'Komposisi fungsi TIDAK komutatif: (f∘g) ≠ (g∘f) secara umum. Namun bersifat asosiatif. ✓'
+  },
+  {
+    text: 'Jika f(x) = √x dan g(x) = x² − 1, maka (f ∘ g)(3) = ?',
+    options: ['2√2', '√8', '2', 'Keduanya A dan B benar'],
+    answer: 3,
+    exp: 'g(3) = 9−1 = 8. f(8) = √8 = 2√2. Jadi √8 = 2√2, pilihan A dan B keduanya benar ✓'
+  }
+];
+ 
+let currentQ = 0, score = 0, answered = false;
+ 
+function loadQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qCounter').textContent = `Soal ${currentQ+1} dari ${questions.length}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressFill').style.width = `${(currentQ/questions.length)*100}%`;
+ 
+  const optDiv = document.getElementById('optionsDiv');
+  optDiv.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    optDiv.appendChild(btn);
+  });
+ 
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('feedbackBox').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+}
+ 
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[i].classList.add(i === q.answer ? 'correct' : 'wrong');
+  if (i !== q.answer) btns[q.answer].classList.add('correct');
+ 
+  if (i === q.answer) {
+    score++;
+    document.getElementById('scoreDisp').textContent = score;
+  }
+ 
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback-box ${i === q.answer ? 'correct' : 'wrong'} show`;
+  fb.innerHTML = `<strong>${i === q.answer ? '✓ Jawaban Benar!' : '✗ Jawaban Salah'}</strong><br>${q.exp}`;
+ 
+  const nxt = document.getElementById('nextBtn');
+  nxt.style.display = 'inline-flex';
+  nxt.textContent = currentQ < questions.length - 1 ? 'Soal Berikutnya →' : 'Lihat Hasil →';
+}
+ 
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+ 
+function showResult() {
+  document.getElementById('quizBody').style.display = 'none';
+  const rs = document.getElementById('resultScreen');
+  rs.classList.add('show');
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('progressFill').style.width = '100%';
+ 
+  const motivations = [
+    [5, 'Sempurna! 🎉', '"Kamu sudah menguasai fungsi komposisi dengan sangat baik!"'],
+    [4, 'Luar Biasa! 🌟', '"Hampir sempurna! Sedikit lagi kamu akan jadi master matematika."'],
+    [3, 'Bagus! 💪', '"Pemahamanmu sudah baik. Ulangi sekali lagi untuk memantapkan konsep."'],
+    [0, 'Semangat! 📚', '"Jangan menyerah! Setiap latihan membawa kamu selangkah lebih maju."']
+  ];
+  const [minScore, title, motiv] = motivations.find(([min]) => score >= min);
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMotiv').textContent = motiv;
+}
+ 
+function restartQuiz() {
+  currentQ = 0; score = 0;
+  document.getElementById('scoreDisp').textContent = '0';
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('quizBody').style.display = 'block';
+  loadQuestion();
+}
+ 
+// Init
+loadQuestion();
+</script>
+</body>
+</html>
